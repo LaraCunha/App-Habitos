@@ -1,0 +1,29 @@
+# Android Studio
+.idea/
+*.iml
+
+# Gradle e compilação
+.gradle/
+.kotlin/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Configurações locais
+local.properties
+.env
+
+# Arquivos de instalação
+*.apk
+*.aab
+
+# Chaves de assinatura
+*.jks
+*.keystore
+key.properties
+keystore.properties
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
