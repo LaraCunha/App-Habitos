@@ -24,10 +24,14 @@ fun HojeScreen(
 ) {
 
     val estado by viewModel.estado.collectAsStateWithLifecycle()
+
     val ocupado by viewModel.ocupado.collectAsStateWithLifecycle()
+
     val erro by viewModel.erro.collectAsStateWithLifecycle()
 
-    val snackbarHostState = remember { SnackbarHostState() }
+    val snackbarHostState = remember {
+        SnackbarHostState()
+    }
 
     var selecionado by remember {
         mutableStateOf<HabitoComProgresso?>(null)
@@ -41,28 +45,33 @@ fun HojeScreen(
         mutableStateOf("")
     }
 
-    // Atualizar o dia
     LaunchedEffect(Unit) {
 
         while (true) {
+
             viewModel.atualizarDia()
+
             delay(30_000)
         }
     }
 
-    // Exibir erros
     LaunchedEffect(erro) {
 
         erro?.let {
+
             snackbarHostState.showSnackbar(it)
+
             viewModel.limparErro()
         }
     }
 
-    val total = estado.habitos.size
+    // Resumo diário
+    val total = estado.habitos.count {
+        it.contaNoResumo
+    }
 
     val concluidos = estado.habitos.count {
-        it.concluido
+        it.contaNoResumo && it.concluido
     }
 
     val diasSemana = listOf(
@@ -98,21 +107,25 @@ fun HojeScreen(
     ) { padding ->
 
         LazyColumn(
+
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
+
             contentPadding = PaddingValues(
                 horizontal = 20.dp,
                 vertical = 20.dp
             ),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+
+            verticalArrangement =
+                Arrangement.spacedBy(12.dp)
         ) {
 
-            // Cabeçalho personalizado
             item {
 
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement =
+                        Arrangement.spacedBy(4.dp)
                 ) {
 
                     Text(
@@ -134,37 +147,49 @@ fun HojeScreen(
                 item {
 
                     Box(
+
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(120.dp),
+
                         contentAlignment = Alignment.Center
                     ) {
+
                         CircularProgressIndicator()
                     }
                 }
 
             } else {
 
-                // Novo card circular
-                item {
+                if (total > 0) {
 
-                    Spacer(modifier = Modifier.height(6.dp))
+                    item {
 
-                    ResumoHoje(
-                        total = total,
-                        concluidos = concluidos
-                    )
+                        Spacer(
+                            modifier = Modifier.height(6.dp)
+                        )
+
+                        ResumoHoje(
+                            total = total,
+                            concluidos = concluidos
+                        )
+                    }
                 }
 
-                // Cabeçalho da lista
+                // Lista única de hábitos
                 item {
 
                     Row(
+
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+
+                        horizontalArrangement =
+                            Arrangement.SpaceBetween,
+
+                        verticalAlignment =
+                            Alignment.CenterVertically
                     ) {
 
                         Text(
@@ -173,9 +198,17 @@ fun HojeScreen(
                         )
 
                         Text(
-                            text = "${total - concluidos} restantes",
+
+                            text = if (total == 0) {
+                                "Dia livre"
+                            } else {
+                                "${total - concluidos} restantes"
+                            },
+
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+
+                            color = MaterialTheme.colorScheme
+                                .onSurfaceVariant
                         )
                     }
                 }
@@ -185,23 +218,32 @@ fun HojeScreen(
                     item {
 
                         Surface(
+
                             modifier = Modifier.fillMaxWidth(),
+
                             shape = MaterialTheme.shapes.large,
+
                             color = MaterialTheme.colorScheme.surface
                         ) {
 
                             Column(
+
                                 modifier = Modifier.padding(24.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+
+                                horizontalAlignment =
+                                    Alignment.CenterHorizontally,
+
+                                verticalArrangement =
+                                    Arrangement.spacedBy(8.dp)
                             ) {
 
-                                Text("Nenhum hábito para hoje.")
+                                Text("Nenhum hábito cadastrado.")
 
                                 Text(
-                                    text = "Adicione hábitos ou ajuste a frequência na aba Hábitos.",
+                                    text = "Adicione hábitos na aba Hábitos.",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    color = MaterialTheme.colorScheme
+                                        .onSurfaceVariant
                                 )
                             }
                         }
@@ -210,45 +252,107 @@ fun HojeScreen(
                 } else {
 
                     items(
+
                         items = estado.habitos,
-                        key = { it.habito.idHabito }
+
+                        key = {
+                            it.habito.idHabito
+                        }
+
                     ) { item ->
 
-                        CardHabitoHoje(
-                            item = item,
-                            ocupado = ocupado,
+                        Column(
 
-                            aoMarcar = { marcado ->
+                            verticalArrangement =
+                                Arrangement.spacedBy(5.dp)
+                        ) {
 
-                                viewModel.salvarProgresso(
-                                    idHabito = item.habito.idHabito,
-                                    data = estado.dia.data,
-                                    quantidade = if (marcado) {
-                                        1.0
+                            CardHabitoHoje(
+
+                                item = item,
+
+                                ocupado = ocupado,
+
+                                aoMarcar = { marcado ->
+
+                                    viewModel.salvarProgresso(
+
+                                        idHabito =
+                                            item.habito.idHabito,
+
+                                        data = estado.dia.data,
+
+                                        quantidade = if (marcado) {
+                                            1.0
+                                        } else {
+                                            0.0
+                                        }
+                                    )
+                                },
+
+                                aoRegistrar = {
+
+                                    selecionado = item
+
+                                    dataSelecionada = estado.dia.data
+
+                                    quantidade = item.quantidade
+                                        .toString()
+                                        .removeSuffix(".0")
+                                        .replace('.', ',')
+                                }
+                            )
+
+                            // Informação discreta da meta semanal
+                            if (item.flexivel) {
+
+                                val realizados =
+                                    item.concluidosSemana
+
+                                val meta =
+                                    item.metaSemanal
+
+                                Text(
+
+                                    text = if (
+                                        item.metaSemanalAtingida
+                                    ) {
+
+                                        "✓ Meta semanal atingida · $realizados/$meta"
+
                                     } else {
-                                        0.0
+
+                                        "$realizados de $meta vezes na semana"
+                                    },
+
+                                    modifier = Modifier.padding(
+                                        start = 14.dp,
+                                        bottom = 4.dp
+                                    ),
+
+                                    style = MaterialTheme.typography.labelMedium,
+
+                                    color = if (
+                                        item.metaSemanalAtingida
+                                    ) {
+
+                                        MaterialTheme.colorScheme.primary
+
+                                    } else {
+
+                                        MaterialTheme.colorScheme
+                                            .onSurfaceVariant
                                     }
                                 )
-                            },
-
-                            aoRegistrar = {
-
-                                selecionado = item
-                                dataSelecionada = estado.dia.data
-
-                                quantidade = item.quantidade
-                                    .toString()
-                                    .removeSuffix(".0")
-                                    .replace('.', ',')
                             }
-                        )
+                        }
                     }
                 }
             }
         }
     }
 
-    // Formulário de progresso
+    // Formulário de progresso quantitativo
     selecionado?.let { item ->
 
         val valor = quantidade
@@ -272,22 +376,30 @@ fun HojeScreen(
             text = {
 
                 Column(
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalArrangement =
+                        Arrangement.spacedBy(12.dp)
                 ) {
 
                     Text("Informe o total realizado no dia.")
 
                     OutlinedTextField(
+
                         value = quantidade,
-                        onValueChange = { quantidade = it },
+
+                        onValueChange = {
+                            quantidade = it
+                        },
+
                         label = {
                             Text(
                                 item.habito.unidade ?: "Quantidade"
                             )
                         },
+
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Decimal
                         ),
+
                         singleLine = true
                     )
                 }
@@ -296,14 +408,19 @@ fun HojeScreen(
             confirmButton = {
 
                 Button(
+
                     enabled = valido && !ocupado,
+
                     onClick = {
 
                         if (valor != null && valido) {
 
                             viewModel.salvarProgresso(
+
                                 idHabito = item.habito.idHabito,
+
                                 data = dataSelecionada,
+
                                 quantidade = valor
                             )
 
@@ -311,6 +428,7 @@ fun HojeScreen(
                         }
                     }
                 ) {
+
                     Text("Salvar")
                 }
             },
@@ -318,10 +436,12 @@ fun HojeScreen(
             dismissButton = {
 
                 TextButton(
+
                     onClick = {
                         selecionado = null
                     }
                 ) {
+
                     Text("Cancelar")
                 }
             }

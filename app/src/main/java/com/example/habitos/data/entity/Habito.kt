@@ -18,7 +18,7 @@ data class Habito(
     // SIMPLES ou QUANTITATIVO
     val tipo: String,
 
-    // Meta diária (1 para hábitos simples)
+    // Meta diária
     val meta: Double,
 
     // Ex.: páginas, minutos, copos
@@ -29,5 +29,12 @@ data class Habito(
     val icone: String,
 
     @ColumnInfo(name = "data_criacao")
-    val dataCriacao: String
+    val dataCriacao: String,
+
+    // Define se a frequência semanal é flexível
+    @ColumnInfo(
+        name = "flexivel",
+        defaultValue = "0"
+    )
+    val flexivel: Boolean = false
 )
