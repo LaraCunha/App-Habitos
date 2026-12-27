@@ -8,7 +8,7 @@
 
 </div>
 
-Quer treinar cinco vezes por semana, mas nem sempre consegue ir nos mesmos dias? No **Hábitos**, você escolhe a frequência e decide quando treinar. Se faltar na sexta e for no sábado, o treino conta para a mesma meta. Se for uma sexta vez, o app registra o dia extra e mantém a meta como atingida.
+O Hábitos é um aplicativo Android desenvolvido para auxiliar na organização da rotina, na construção de novos hábitos e no acompanhamento de metas pessoais. Permite criar hábitos personalizados, definir frequências e objetivos quantitativos, registrar atividades e acompanhar a evolução ao longo do tempo por meio de calendários, gráficos, estatísticas e conquistas. Seu objetivo é incentivar a constância de forma simples, visual e flexível, respeitando o ritmo e as necessidades de cada usuário.
 
 ## A rotina do dia
 
